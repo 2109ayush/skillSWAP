@@ -24,4 +24,4 @@
 - [x] **Phase 5**: Dynamic home page, design tokens ("time as currency"), light/dark theme, custom cursor, SEO (`sitemap.xml`, `robots.txt`, `icon.svg`, `opengraph-image`, JSON-LD) — tests & build passing.
 - [x] **Phase 6**: Optional enhancements (recommendations, keyboard-accessible search suggestions, mentor leaderboard, CSV ledger export, 7-day calendar view) — 19/19 tests & build passing.
 - [x] **Phase 7**: Strict QA audit subagent + fixes (`.eslintrc.json`, dark-mode AA button contrast tokens, `/mentor` hydration fix, modal focus trap, URL filter clear, smooth count-up) — 0 lint warnings, 19/19 tests, build passing.
-- [ ] **Phase 8**: README.md, SUBMISSION.md, DEMO.md, final verification & push guide
+- [x] **Phase 8**: README.md, SUBMISSION.md, DEMO.md, final verification & push guide — complete.
