@@ -3,10 +3,12 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  Award,
   CalendarClock,
   CheckCircle2,
   Coins,
   Plus,
+  Star,
   Trash2,
   User,
 } from "lucide-react";
@@ -15,6 +17,7 @@ import {
   getMemberName,
   getOfferAverageRating,
   getOpenSlotsCount,
+  getTopMentors,
 } from "@/lib/engine";
 import {
   formatCountdownMs,
@@ -63,6 +66,8 @@ export function MentorView() {
       .slice()
       .sort((a, b) => Date.parse(a.startIso) - Date.parse(b.startIso));
   }, [state.bookings, activeMember.id]);
+
+  const leaderboard = useMemo(() => getTopMentors(state), [state]);
 
   const addSlotFromInput = () => {
     if (!slotInput) {
@@ -478,6 +483,58 @@ export function MentorView() {
                   </div>
                 );
               })}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+            <h2 className="font-display flex items-center gap-2 text-lg font-bold text-[var(--fg)]">
+              <Award className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+              Mentor Leaderboard (All Members)
+            </h2>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
+                    <th className="py-2 pr-3">Rank</th>
+                    <th className="py-2 pr-3">Mentor</th>
+                    <th className="py-2 pr-3 text-right">Completed</th>
+                    <th className="py-2 pr-3 text-right">Earned</th>
+                    <th className="py-2 text-right">Rating</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)]">
+                  {leaderboard.map((row, idx) => (
+                    <tr
+                      key={row.member.id}
+                      className={
+                        row.member.id === activeMember.id ? "bg-[var(--accent-soft)]/35" : ""
+                      }
+                    >
+                      <td className="font-mono-tabular py-2.5 pr-3 font-bold text-[var(--accent)]">
+                        #{idx + 1}
+                      </td>
+                      <td className="py-2.5 pr-3 font-medium text-[var(--fg)]">
+                        {row.member.name}
+                      </td>
+                      <td className="font-mono-tabular py-2.5 pr-3 text-right font-semibold">
+                        {row.completedCount}
+                      </td>
+                      <td className="font-mono-tabular py-2.5 pr-3 text-right text-[var(--good)]">
+                        +{row.creditsEarned} cr
+                      </td>
+                      <td className="font-mono-tabular py-2.5 text-right text-[var(--fg-muted)]">
+                        <span className="inline-flex items-center justify-end gap-1">
+                          <Star
+                            className="h-3.5 w-3.5 fill-[var(--accent)] text-[var(--accent)]"
+                            aria-hidden="true"
+                          />
+                          {row.ratingCount > 0 ? row.averageRating.toFixed(1) : "—"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         </div>

@@ -5,9 +5,11 @@ import Link from "next/link";
 import {
   AlertTriangle,
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
   Clock,
   Coins,
+  List,
   Star,
   User,
   XCircle,
@@ -18,7 +20,7 @@ import {
   getMemberName,
   MAX_ACTIVE_BOOKINGS,
 } from "@/lib/engine";
-import { formatCountdownMs, formatTimeRange } from "@/lib/format";
+import { formatCountdownMs, formatDateOnly, formatTimeOnly, formatTimeRange } from "@/lib/format";
 import { BookingStatus } from "@/lib/types";
 
 export function SessionsView() {
@@ -32,6 +34,7 @@ export function SessionsView() {
   } = useSkillSwap();
 
   const [statusFilter, setStatusFilter] = useState<BookingStatus | "All">("All");
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [rowMessage, setRowMessage] = useState<
     Record<string, { ok: boolean; text: string }>
@@ -44,6 +47,30 @@ export function SessionsView() {
       .slice()
       .sort((a, b) => Date.parse(a.startIso) - Date.parse(b.startIso));
   }, [state.bookings, activeMember.id, statusFilter]);
+
+  const calendarDays = useMemo(() => {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const startOfToday = new Date(nowMs);
+    startOfToday.setHours(0, 0, 0, 0);
+    const todayMs = startOfToday.getTime();
+
+    const upcoming = state.bookings.filter(
+      (b) => b.learnerId === activeMember.id && b.status === "Booked"
+    );
+
+    return Array.from({ length: 7 }, (_, i) => {
+      const dayStart = todayMs + i * dayMs;
+      const dayEnd = dayStart + dayMs;
+      const label = formatDateOnly(new Date(dayStart).toISOString());
+      const items = upcoming
+        .filter((b) => {
+          const t = Date.parse(b.startIso);
+          return t >= dayStart && t < dayEnd;
+        })
+        .sort((a, b) => Date.parse(a.startIso) - Date.parse(b.startIso));
+      return { dayStart, label, items };
+    });
+  }, [state.bookings, activeMember.id, nowMs]);
 
   const handleAttemptCancel = (bookingId: string, status: BookingStatus) => {
     if (status !== "Booked") {
@@ -92,28 +119,99 @@ export function SessionsView() {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {(["All", "Booked", "Completed", "Cancelled"] as const).map((tab) => {
-          const active = statusFilter === tab;
-          return (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setStatusFilter(tab)}
-              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                active
-                  ? "bg-[var(--accent)] text-[var(--accent-fg)]"
-                  : "border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
-              }`}
-            >
-              {tab}
-            </button>
-          );
-        })}
+      {/* Filter Tabs & View Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {(["All", "Booked", "Completed", "Cancelled"] as const).map((tab) => {
+            const active = statusFilter === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setStatusFilter(tab)}
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  active
+                    ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                    : "border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                }`}
+              >
+                {tab}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="inline-flex rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-0.5">
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+              viewMode === "list"
+                ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+            }`}
+          >
+            <List className="h-3.5 w-3.5" aria-hidden="true" />
+            List
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("calendar")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+              viewMode === "calendar"
+                ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+            }`}
+          >
+            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            7-Day Calendar
+          </button>
+        </div>
       </div>
 
-      {mySessions.length === 0 ? (
+      {viewMode === "calendar" ? (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+          {calendarDays.map((day) => (
+            <div
+              key={day.dayStart}
+              className="flex min-h-[150px] flex-col rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3"
+            >
+              <p className="font-mono-tabular border-b border-[var(--border)] pb-2 text-xs font-bold text-[var(--fg)]">
+                {day.label}
+              </p>
+              {day.items.length === 0 ? (
+                <p className="mt-4 text-center text-[11px] text-[var(--fg-muted)]">
+                  No booked sessions
+                </p>
+              ) : (
+                <div className="mt-2 space-y-2">
+                  {day.items.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter("Booked");
+                        setViewMode("list");
+                      }}
+                      className="w-full rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/60 p-2 text-left transition-colors hover:border-[var(--accent)]"
+                    >
+                      <p className="font-mono-tabular text-[11px] font-bold text-[var(--accent)]">
+                        {formatTimeOnly(item.startIso)} · {item.id}
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-[var(--fg)]">
+                        {item.skillTitle}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
+                        {getMemberName(state, item.mentorId)}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : mySessions.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] p-10 text-center">
           <p className="font-display text-lg font-semibold text-[var(--fg)]">
             No {statusFilter === "All" ? "" : statusFilter.toLowerCase()} sessions for {activeMember.name}

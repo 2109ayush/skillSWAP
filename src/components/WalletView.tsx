@@ -8,19 +8,36 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Coins,
+  Download,
   RotateCcw,
 } from "lucide-react";
 import { useSkillSwap } from "@/context/SkillSwapContext";
 import { getWalletSummary } from "@/lib/engine";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, ledgerToCsv } from "@/lib/format";
 
 export function WalletView() {
-  const { state, activeMember } = useSkillSwap();
+  const { state, activeMember, pushToast } = useSkillSwap();
 
   const summary = useMemo(
     () => getWalletSummary(state, activeMember.id),
     [state, activeMember.id]
   );
+
+  const handleExportCsv = () => {
+    const csv = ledgerToCsv(activeMember.name, summary.entriesChronological);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `skillswap-ledger-${activeMember.name.toLowerCase().replace(/\s+/g, "-")}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    pushToast(
+      "success",
+      "CSV Exported",
+      `Downloaded ${summary.entriesChronological.length} ledger entry(ies) for ${activeMember.name}.`
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -115,13 +132,23 @@ export function WalletView() {
 
       {/* Ledger History */}
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]">
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-4">
           <h2 className="font-display text-lg font-bold text-[var(--fg)]">
             Transaction Ledger ({summary.entriesNewestFirst.length})
           </h2>
-          <span className="font-mono-tabular text-xs text-[var(--fg-muted)]">
-            Base: {summary.startingCredits} cr
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="font-mono-tabular text-xs text-[var(--fg-muted)]">
+              Base: {summary.startingCredits} cr
+            </span>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] hover:bg-[var(--bg-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+            >
+              <Download className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              Export CSV
+            </button>
+          </div>
         </div>
 
         {summary.entriesNewestFirst.length === 0 ? (

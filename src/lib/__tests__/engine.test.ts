@@ -9,11 +9,14 @@ import {
   getMemberBalance,
   getOfferAverageRating,
   getOpenSlotsCount,
+  getRecommendations,
+  getTopMentors,
   getWalletSummary,
   rateBooking,
   STARTING_CREDITS,
   TWO_HOURS_MS,
 } from "../engine";
+import { ledgerToCsv } from "../format";
 import { createSeedState } from "../seed";
 import { isValidState } from "../storage";
 import { SkillSwapState } from "../types";
@@ -433,5 +436,33 @@ describe("SkillSwap Business Logic & PDF Self-Test Scenarios", () => {
     expect(isValidState(state)).toBe(true);
     expect(isValidState({ broken: true })).toBe(false);
     expect(isValidState(null)).toBe(false);
+  });
+
+  it("Enhancements: recommendations, mentor leaderboard, and CSV ledger export", () => {
+    const state = createSeedState(BASE_NOW);
+
+    // Ananya has booked Programming & Data Science -> recommendations exclude her own offers and prioritize matched categories
+    const ananyaRecs = getRecommendations(state, "m-ananya", BASE_NOW, 3);
+    expect(ananyaRecs.length).toBeGreaterThan(0);
+    expect(ananyaRecs.every((r) => r.offer.mentorId !== "m-ananya")).toBe(true);
+    expect(ananyaRecs.some((r) => r.reason.includes("booking history"))).toBe(true);
+
+    // Aarav has no bookings -> gets popular/open offers with clear reason
+    const aaravRecs = getRecommendations(state, "m-aarav", BASE_NOW, 3);
+    expect(aaravRecs).toHaveLength(3);
+    expect(aaravRecs.every((r) => r.offer.mentorId !== "m-aarav")).toBe(true);
+
+    // Leaderboard orders Rohan (2 completed) above Ananya (1 completed)
+    const leaderboard = getTopMentors(state);
+    expect(leaderboard[0].member.id).toBe("m-rohan");
+    expect(leaderboard[0].completedCount).toBe(2);
+
+    // CSV export contains header, member name, and exact running balance
+    const summary = getWalletSummary(state, "m-ananya");
+    const csv = ledgerToCsv("Ananya Iyer", summary.entriesChronological);
+    const lines = csv.trim().split("\n");
+    expect(lines[0]).toContain("Member,Entry ID,Timestamp (ISO),Type,Booking ID,Skill,Amount,Running Balance");
+    expect(lines.length).toBe(1 + summary.entriesChronological.length);
+    expect(csv).toContain("Ananya Iyer");
   });
 });

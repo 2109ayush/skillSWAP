@@ -34,10 +34,32 @@ export function MarketplaceView() {
       : "All";
 
   const [search, setSearch] = useState(searchParams.get("search") ?? "");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const [category, setCategory] = useState<Category | "All">(validInitialCategory);
   const [level, setLevel] = useState<SkillLevel | "All">("All");
   const [sortBy, setSortBy] = useState<MarketplaceSort>("rating_desc");
   const [selectedOffer, setSelectedOffer] = useState<SkillOffer | null>(null);
+
+  const suggestions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [];
+    const seen = new Set<string>();
+    const results: Array<{ label: string; kind: "Skill" | "Mentor" }> = [];
+    for (const offer of state.offers) {
+      if (offer.title.toLowerCase().includes(q) && !seen.has(offer.title)) {
+        seen.add(offer.title);
+        results.push({ label: offer.title, kind: "Skill" });
+      }
+    }
+    for (const member of state.members) {
+      if (member.name.toLowerCase().includes(q) && !seen.has(member.name)) {
+        seen.add(member.name);
+        results.push({ label: member.name, kind: "Mentor" });
+      }
+    }
+    return results.slice(0, 6);
+  }, [search, state.offers, state.members]);
 
   useEffect(() => {
     const paramCat = searchParams.get("category");
@@ -102,11 +124,73 @@ export function MarketplaceView() {
             <input
               id="market-search"
               type="search"
+              role="combobox"
+              aria-expanded={searchFocused && suggestions.length > 0}
+              aria-controls="market-search-suggestions"
+              aria-autocomplete="list"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => {
+                window.setTimeout(() => setSearchFocused(false), 120);
+              }}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setActiveSuggestionIdx(-1);
+                setSearchFocused(true);
+              }}
+              onKeyDown={(e) => {
+                if (!suggestions.length) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActiveSuggestionIdx((prev) =>
+                    prev < suggestions.length - 1 ? prev + 1 : 0
+                  );
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActiveSuggestionIdx((prev) =>
+                    prev > 0 ? prev - 1 : suggestions.length - 1
+                  );
+                } else if (e.key === "Enter" && activeSuggestionIdx >= 0) {
+                  e.preventDefault();
+                  setSearch(suggestions[activeSuggestionIdx].label);
+                  setSearchFocused(false);
+                } else if (e.key === "Escape") {
+                  setSearchFocused(false);
+                }
+              }}
               placeholder="e.g. TypeScript, Priya, Guitar..."
               className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] pl-9 pr-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
             />
+            {searchFocused && suggestions.length > 0 && (
+              <ul
+                id="market-search-suggestions"
+                role="listbox"
+                className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1 shadow-xl"
+              >
+                {suggestions.map((item, idx) => (
+                  <li key={`${item.kind}-${item.label}`} role="option" aria-selected={idx === activeSuggestionIdx}>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setSearch(item.label);
+                        setSearchFocused(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs ${
+                        idx === activeSuggestionIdx
+                          ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                          : "text-[var(--fg)] hover:bg-[var(--bg-muted)]"
+                      }`}
+                    >
+                      <span className="truncate font-medium">{item.label}</span>
+                      <span className="shrink-0 rounded bg-[var(--bg-muted)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
+                        {item.kind}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 

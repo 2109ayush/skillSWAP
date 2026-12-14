@@ -54,3 +54,56 @@ export function toLocalDateTimeInputValue(ms: number): string {
     d.getHours()
   )}:${pad(d.getMinutes())}`;
 }
+
+export interface CsvLedgerRow {
+  id: string;
+  createdAtIso: string;
+  type: string;
+  bookingId: string;
+  skillTitle: string;
+  amount: number;
+  runningBalance: number;
+  note?: string;
+}
+
+function escapeCsvCell(value: string | number): string {
+  const str = String(value);
+  if (/[",\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function ledgerToCsv(memberName: string, rows: CsvLedgerRow[]): string {
+  const header = [
+    "Member",
+    "Entry ID",
+    "Timestamp (ISO)",
+    "Type",
+    "Booking ID",
+    "Skill",
+    "Amount",
+    "Running Balance",
+    "Note",
+  ];
+  const lines = [header.map(escapeCsvCell).join(",")];
+  for (const r of rows) {
+    lines.push(
+      [
+        memberName,
+        r.id,
+        r.createdAtIso,
+        r.type,
+        r.bookingId,
+        r.skillTitle,
+        r.amount,
+        r.runningBalance,
+        r.note ?? "",
+      ]
+        .map(escapeCsvCell)
+        .join(",")
+    );
+  }
+  return lines.join("\n");
+}
+

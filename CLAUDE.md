@@ -22,6 +22,6 @@
 - [x] **Phase 3**: Pure TypeScript business logic + Vitest suite (all 14 self-test scenarios + edge cases) — 18/18 tests passing.
 - [x] **Phase 4**: Five required modules (Marketplace, Booking, Wallet, My Sessions, Mentor Desk)
 - [x] **Phase 5**: Dynamic home page, design tokens ("time as currency"), light/dark theme, custom cursor, SEO (`sitemap.xml`, `robots.txt`, `icon.svg`, `opengraph-image`, JSON-LD) — tests & build passing.
-- [ ] **Phase 6**: Optional enhancements (recommendations, search suggestions, mentor leaderboard, CSV export, calendar view)
+- [x] **Phase 6**: Optional enhancements (recommendations, keyboard-accessible search suggestions, mentor leaderboard, CSV ledger export, 7-day calendar view) — 19/19 tests & build passing.
 - [ ] **Phase 7**: Strict QA audit subagent + fixes
 - [ ] **Phase 8**: README.md, SUBMISSION.md, DEMO.md, final verification & push guide
