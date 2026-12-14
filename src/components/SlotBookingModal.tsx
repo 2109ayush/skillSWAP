@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -29,6 +29,9 @@ export function SlotBookingModal({ offer, onClose }: SlotBookingModalProps) {
     message: string;
     bookingId?: string;
   } | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
 
   // Pull live offer from state so slot status updates immediately after booking
   const liveOffer = useMemo(() => {
@@ -44,12 +47,48 @@ export function SlotBookingModal({ offer, onClose }: SlotBookingModalProps) {
 
   useEffect(() => {
     if (!liveOffer) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const container = dialogRef.current;
+    const focusables = container?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    focusables?.[0]?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && container) {
+        const items = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [liveOffer, onClose]);
+
+  useEffect(() => {
+    if (feedback) {
+      feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [feedback]);
 
   if (!liveOffer) return null;
 
@@ -83,7 +122,10 @@ export function SlotBookingModal({ offer, onClose }: SlotBookingModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5 shadow-2xl sm:p-6">
+      <div
+        ref={dialogRef}
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5 shadow-2xl sm:p-6"
+      >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -219,6 +261,7 @@ export function SlotBookingModal({ offer, onClose }: SlotBookingModalProps) {
         {/* Inline Validation / Confirmation Feedback */}
         {feedback && (
           <div
+            ref={feedbackRef}
             role="alert"
             className={`mt-4 flex items-start gap-2.5 rounded-xl border p-3.5 text-sm ${
               feedback.ok
@@ -238,7 +281,7 @@ export function SlotBookingModal({ offer, onClose }: SlotBookingModalProps) {
                   <Link
                     href="/sessions"
                     onClick={onClose}
-                    className="rounded-lg bg-[var(--good)] px-3 py-1 text-xs font-semibold text-white"
+                    className="rounded-lg bg-[var(--good)] px-3 py-1 text-xs font-semibold text-[var(--good-fg)]"
                   >
                     View in My Sessions
                   </Link>

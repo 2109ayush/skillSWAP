@@ -9,7 +9,6 @@ import {
   CalendarClock,
   ChevronDown,
   ChevronUp,
-  Clock,
   Coins,
   Compass,
   Layers,
@@ -36,7 +35,30 @@ function AnimatedNumber({ value }: { value: number }) {
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    setDisplay(value);
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || display === value) {
+      setDisplay(value);
+      return;
+    }
+    const start = display;
+    const diff = value - start;
+    const duration = 260;
+    const startedAt = performance.now();
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(start + diff * eased));
+      if (t < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   return <span className="font-mono-tabular">{display}</span>;
@@ -306,7 +328,7 @@ export function HomeDynamicClient() {
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4">
             <p className="text-xs text-[var(--fg-muted)]">Open Slots</p>
             <p className="font-mono-tabular mt-2 text-3xl font-bold text-[var(--good)]">
-              <AnimatedNumber value={hydrated ? liveMetrics.totalOpenSlots : 0} />
+              <AnimatedNumber value={liveMetrics.totalOpenSlots} />
             </p>
             <p className="mt-1 text-[11px] text-[var(--fg-muted)]">Next 7 days</p>
           </div>

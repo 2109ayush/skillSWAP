@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Clock,
   Coins,
@@ -24,6 +24,7 @@ import { CATEGORIES, Category, SKILL_LEVELS, SkillLevel, SkillOffer } from "@/li
 import { SlotBookingModal } from "./SlotBookingModal";
 
 export function MarketplaceView() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { state, nowMs, activeMember, pushToast } = useSkillSwap();
 
@@ -91,6 +92,9 @@ export function MarketplaceView() {
     setCategory("All");
     setLevel("All");
     setSortBy("rating_desc");
+    if (searchParams.toString()) {
+      router.replace("/marketplace");
+    }
   };
 
   return (

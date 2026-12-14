@@ -26,6 +26,7 @@ import { BookingStatus } from "@/lib/types";
 export function SessionsView() {
   const {
     state,
+    hydrated,
     nowMs,
     activeMember,
     activeBookingsCount,
@@ -273,7 +274,7 @@ export function SessionsView() {
                       </span>
                       <span className="font-mono-tabular inline-flex items-center gap-1.5">
                         <CalendarClock className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                        {formatTimeRange(booking.startIso, booking.endIso)}
+                        {hydrated ? formatTimeRange(booking.startIso, booking.endIso) : "—"}
                       </span>
                       <span className="font-mono-tabular inline-flex items-center gap-1.5 font-semibold text-[var(--fg)]">
                         <Coins className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
@@ -410,7 +411,7 @@ export function SessionsView() {
                           <button
                             type="button"
                             onClick={() => handleConfirmCancel(booking.id)}
-                            className="rounded-lg bg-[var(--bad)] px-3.5 py-1.5 text-xs font-semibold text-white"
+                            className="rounded-lg bg-[var(--bad)] px-3.5 py-1.5 text-xs font-semibold text-[var(--bad-fg)]"
                           >
                             Confirm Cancel
                           </button>

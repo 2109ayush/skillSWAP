@@ -15,10 +15,12 @@
   --accent-soft: #f6e3da;
   --accent-fg: #ffffff;
   --good: #166534;
+  --good-fg: #ffffff;
   --good-soft: #dcfce7;
   --warn: #92400e;
   --warn-soft: #fef3c7;
   --bad: #991b1b;
+  --bad-fg: #ffffff;
   --bad-soft: #fee2e2;
   --ring: #b84a27;
 }
@@ -36,10 +38,12 @@
   --accent-soft: #311c15;
   --accent-fg: #111214;
   --good: #4ade80;
+  --good-fg: #052e16;
   --good-soft: #132a1c;
   --warn: #fbbf24;
   --warn-soft: #2e220b;
   --bad: #f87171;
+  --bad-fg: #2b0909;
   --bad-soft: #321616;
   --ring: #e06d44;
 }

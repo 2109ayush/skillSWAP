@@ -16,7 +16,7 @@ import { getWalletSummary } from "@/lib/engine";
 import { formatDateTime, ledgerToCsv } from "@/lib/format";
 
 export function WalletView() {
-  const { state, activeMember, pushToast } = useSkillSwap();
+  const { state, hydrated, activeMember, pushToast } = useSkillSwap();
 
   const summary = useMemo(
     () => getWalletSummary(state, activeMember.id),
@@ -197,7 +197,7 @@ export function WalletView() {
                   return (
                     <tr key={entry.id} className="hover:bg-[var(--bg-muted)]/30">
                       <td className="font-mono-tabular whitespace-nowrap px-4 py-3 text-xs text-[var(--fg-muted)]">
-                        {formatDateTime(entry.createdAtIso)}
+                        {hydrated ? formatDateTime(entry.createdAtIso) : "—"}
                       </td>
                       <td className="px-4 py-3">
                         <span

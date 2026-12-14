@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Award,
@@ -34,7 +34,7 @@ import {
 } from "@/lib/types";
 
 export function MentorView() {
-  const { state, nowMs, activeMember, createOfferAction, completeBookingAction } =
+  const { state, hydrated, nowMs, activeMember, createOfferAction, completeBookingAction } =
     useSkillSwap();
 
   const [title, setTitle] = useState("");
@@ -43,9 +43,11 @@ export function MentorView() {
   const [duration, setDuration] = useState<DurationMinutes>(60);
   const [cost, setCost] = useState<number>(3);
   const [description, setDescription] = useState("");
-  const [slotInput, setSlotInput] = useState<string>(() =>
-    toLocalDateTimeInputValue(Date.now() + 4 * 60 * 60 * 1000)
-  );
+  const [slotInput, setSlotInput] = useState<string>("");
+
+  useEffect(() => {
+    setSlotInput(toLocalDateTimeInputValue(Date.now() + 4 * 60 * 60 * 1000));
+  }, []);
   const [slotsIso, setSlotsIso] = useState<string[]>([]);
   const [formFeedback, setFormFeedback] = useState<{
     ok: boolean;
@@ -404,7 +406,7 @@ export function MentorView() {
                             </span>
                             <span className="font-mono-tabular inline-flex items-center gap-1">
                               <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-                              {formatTimeRange(booking.startIso, booking.endIso)}
+                              {hydrated ? formatTimeRange(booking.startIso, booking.endIso) : "—"}
                             </span>
                             <span className="font-mono-tabular inline-flex items-center gap-1 font-semibold text-[var(--fg)]">
                               <Coins className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
@@ -419,7 +421,7 @@ export function MentorView() {
                             onClick={() => handleMarkCompleted(booking.id)}
                             className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                               booking.status === "Booked" && hasStarted
-                                ? "bg-[var(--good)] text-white hover:opacity-90"
+                                ? "bg-[var(--good)] text-[var(--good-fg)] hover:opacity-90"
                                 : "border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:bg-[var(--bg-muted)]"
                             }`}
                           >
