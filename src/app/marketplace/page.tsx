@@ -1,19 +1,23 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { MarketplaceView } from "@/components/MarketplaceView";
 
 export const metadata: Metadata = {
   title: "Skill Marketplace",
-  description: "Search, filter, sort, and book peer skill sessions.",
+  description:
+    "Search by skill or mentor, filter by category and level, sort by rating or credit cost, and book available peer slots.",
 };
 
 export default function MarketplacePage() {
   return (
-    <section className="space-y-4">
-      <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-        Skill Marketplace
-      </h1>
-      <p className="text-sm text-[var(--fg-muted)]">
-        Browse peer offers and book available slots. Module loading in Phase 4.
-      </p>
-    </section>
+    <Suspense
+      fallback={
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-sm text-[var(--fg-muted)]">
+          Loading Skill Marketplace...
+        </div>
+      }
+    >
+      <MarketplaceView />
+    </Suspense>
   );
 }

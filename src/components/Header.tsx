@@ -13,8 +13,10 @@ import {
   Compass,
   GraduationCap,
   Home,
+  Coins,
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { useSkillSwap } from "@/context/SkillSwapContext";
 
 export const NAV_LINKS = [
   { href: "/", label: "Home", icon: Home },
@@ -24,21 +26,15 @@ export const NAV_LINKS = [
   { href: "/mentor", label: "Mentor Desk", icon: GraduationCap },
 ] as const;
 
-export const DEMO_MEMBERS = [
-  { id: "m-aarav", name: "Aarav Sharma" },
-  { id: "m-priya", name: "Priya Nair" },
-  { id: "m-rohan", name: "Rohan Verma" },
-  { id: "m-ananya", name: "Ananya Iyer" },
-  { id: "m-kabir", name: "Kabir Das" },
-];
-
 export function Header() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const { state, hydrated, activeMember, activeBalance, switchMember, resetDemo } =
+    useSkillSwap();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/95 backdrop-blur-sm">
-      {/* Top identity bar: always visible at top corner on all viewports without scrolling */}
+      {/* Top identity bar: always visible at top corner on mobile and desktop without scrolling */}
       <div className="border-b border-[var(--border)] bg-[var(--bg-muted)]/70">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1.5 text-xs sm:px-6">
           <span className="inline-flex items-center gap-1.5 font-medium text-[var(--fg-muted)]">
@@ -56,8 +52,8 @@ export function Header() {
       </div>
 
       {/* Main navigation bar */}
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-6">
-        <div className="flex items-center gap-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6 sm:py-3">
+        <div className="flex items-center gap-5">
           <Link
             href="/"
             className="group inline-flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
@@ -97,6 +93,16 @@ export function Header() {
 
         {/* Right controls */}
         <div className="flex items-center gap-2">
+          <Link
+            href="/wallet"
+            title="View Credit Wallet"
+            className="font-mono-tabular inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 text-xs font-bold text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+          >
+            <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{hydrated ? activeBalance : "—"}</span>
+            <span className="hidden sm:inline">cr</span>
+          </Link>
+
           <label htmlFor="member-switcher" className="sr-only">
             Switch active demo member
           </label>
@@ -107,11 +113,12 @@ export function Header() {
             />
             <select
               id="member-switcher"
-              defaultValue="m-aarav"
+              value={activeMember.id}
+              onChange={(e) => switchMember(e.target.value)}
               aria-label="Active demo member"
-              className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] pl-8 pr-7 text-xs font-medium text-[var(--fg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:text-sm"
+              className="h-9 max-w-[145px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] pl-8 pr-6 text-xs font-medium text-[var(--fg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:max-w-none sm:text-sm"
             >
-              {DEMO_MEMBERS.map((member) => (
+              {state.members.map((member) => (
                 <option key={member.id} value={member.id}>
                   {member.name}
                 </option>
@@ -135,6 +142,7 @@ export function Header() {
 
           <button
             type="button"
+            onClick={resetDemo}
             title="Reset demo data to initial state"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 text-xs font-medium text-[var(--fg)] transition-colors hover:bg-[var(--bg-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >

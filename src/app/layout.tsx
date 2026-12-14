@@ -9,8 +9,10 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { SkillSwapProvider } from "@/context/SkillSwapContext";
 import { Header } from "@/components/Header";
 import { MobileNav } from "@/components/MobileNav";
+import { ToastViewport } from "@/components/ToastViewport";
 
 export const metadata: Metadata = {
   title: {
@@ -43,13 +45,16 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <div className="flex min-h-screen flex-col pb-16 md:pb-0">
-            <Header />
-            <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-              {children}
-            </main>
-          </div>
-          <MobileNav />
+          <SkillSwapProvider>
+            <div className="flex min-h-screen flex-col pb-16 md:pb-0">
+              <Header />
+              <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+                {children}
+              </main>
+            </div>
+            <MobileNav />
+            <ToastViewport />
+          </SkillSwapProvider>
         </ThemeProvider>
       </body>
     </html>
