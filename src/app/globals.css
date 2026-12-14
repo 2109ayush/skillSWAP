@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f6f3ec;
+  --bg-elevated: #fcfaf5;
+  --bg-muted: #ebe5d8;
+  --fg: #18181b;
+  --fg-muted: #57534e;
+  --border: #ddd5c5;
+  --border-strong: #c4b8a2;
+  --accent: #b84a27;
+  --accent-hover: #9c3b1c;
+  --accent-soft: #f6e3da;
+  --accent-fg: #ffffff;
+  --good: #166534;
+  --good-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --bad: #991b1b;
+  --bad-soft: #fee2e2;
+  --ring: #b84a27;
+}
+
+.dark {
+  --bg: #111214;
+  --bg-elevated: #181a1e;
+  --bg-muted: #22252b;
+  --fg: #f4f1ea;
+  --fg-muted: #a8a29e;
+  --border: #2c3038;
+  --border-strong: #3f4550;
+  --accent: #e06d44;
+  --accent-hover: #ea825d;
+  --accent-soft: #311c15;
+  --accent-fg: #111214;
+  --good: #4ade80;
+  --good-soft: #132a1c;
+  --warn: #fbbf24;
+  --warn-soft: #2e220b;
+  --bad: #f87171;
+  --bad-soft: #321616;
+  --ring: #e06d44;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ledger hairline grid subtle motif */
+.ledger-rule {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 95%,
+    color-mix(in srgb, var(--border) 55%, transparent) 95%
+  );
+  background-size: 100% 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
