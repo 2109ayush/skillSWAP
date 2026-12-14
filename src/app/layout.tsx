@@ -10,11 +10,25 @@ import "@fontsource/jetbrains-mono/600.css";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { SkillSwapProvider } from "@/context/SkillSwapContext";
+import { MotionProvider } from "@/context/MotionProvider";
 import { Header } from "@/components/Header";
 import { MobileNav } from "@/components/MobileNav";
+import { Footer } from "@/components/Footer";
 import { ToastViewport } from "@/components/ToastViewport";
+import { CustomCursor } from "@/components/CustomCursor";
+
+function getMetadataBase(): URL {
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+  if (process.env.VERCEL_URL) {
+    return new URL(`https://${process.env.VERCEL_URL}`);
+  }
+  return new URL("http://localhost:3000");
+}
 
 export const metadata: Metadata = {
+  metadataBase: getMetadataBase(),
   title: {
     default: "SkillSwap — Peer Skill Exchange & Time-Credit Platform",
     template: "%s | SkillSwap",
@@ -45,16 +59,20 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <SkillSwapProvider>
-            <div className="flex min-h-screen flex-col pb-16 md:pb-0">
-              <Header />
-              <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-                {children}
-              </main>
-            </div>
-            <MobileNav />
-            <ToastViewport />
-          </SkillSwapProvider>
+          <MotionProvider>
+            <SkillSwapProvider>
+              <div className="flex min-h-screen flex-col pb-16 md:pb-0">
+                <Header />
+                <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+                  {children}
+                </main>
+                <Footer />
+              </div>
+              <MobileNav />
+              <ToastViewport />
+              <CustomCursor />
+            </SkillSwapProvider>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>
